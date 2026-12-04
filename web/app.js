@@ -34,37 +34,72 @@ function b64decode(b64) {
 
 let rpcSeq = 0;
 
-async function rpcCall(path, data, attempt) {
-  attempt = attempt || 0;
-  const res = await fetch(RPC_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: ++rpcSeq,
-      method: "abci_query",
-      params: { path: path, data: b64encode(data), height: "0", prove: false },
-    }),
-  });
-  if (!res.ok) throw new Error("RPC HTTP " + res.status);
+async function rpcCall(path, data) {
+  // One attempt, with a hard timeout so a hung connection cannot stall
+  // the whole refresh. Errors are tagged so rpcRetry can tell transient
+  // transport failures (retryable) from deterministic chain-side errors
+  // (not retryable — the same call would fail identically).
+  let res;
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
+  try {
+    res = await fetch(RPC_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: ++rpcSeq,
+        method: "abci_query",
+        params: { path: path, data: b64encode(data), height: "0", prove: false },
+      }),
+      signal: ctl ? ctl.signal : undefined,
+    });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  if (!res.ok) {
+    const httpErr = new Error("RPC HTTP " + res.status);
+    httpErr.httpStatus = res.status;
+    throw httpErr;
+  }
   const json = await res.json();
-  if (json.error) throw new Error("RPC error: " + (json.error.data || json.error.message || "unknown"));
+  if (json.error) {
+    const rpcErr = new Error("RPC error: " + (json.error.data || json.error.message || "unknown"));
+    rpcErr.rpcError = true;
+    throw rpcErr;
+  }
   const response = json.result && json.result.response;
   if (!response) throw new Error("RPC returned an empty response");
   const base = response.ResponseBase || response;
   const log = base.Log || base.log || "";
   const raw = base.Data || base.data || response.Value || response.value || "";
-  if (log && !raw) throw new Error(log);
+  if (log && !raw) {
+    const logErr = new Error(log);
+    logErr.rpcError = true;
+    throw logErr;
+  }
   return raw ? b64decode(raw) : "";
 }
 
+function isRetryableRpcError(e) {
+  if (!e) return true;
+  if (e.rpcError) return false; // deterministic chain-side error
+  if (typeof e.httpStatus === "number") return e.httpStatus >= 500 || e.httpStatus === 429;
+  return true; // fetch rejection: connection drop, DNS, abort/timeout, garbled body
+}
+
 async function rpcRetry(path, data) {
+  // The public Onyx RPC intermittently drops connections (~1 in 10
+  // calls), so each read gets up to 4 attempts with exponential
+  // backoff + jitter before it is allowed to fail.
   let lastErr;
-  for (let i = 0; i < 3; i++) {
-    try { return await rpcCall(path, data, i); }
+  for (let i = 0; i < 4; i++) {
+    try { return await rpcCall(path, data); }
     catch (e) {
       lastErr = e;
-      await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+      if (!isRetryableRpcError(e) || i === 3) break;
+      const backoff = 600 * Math.pow(2, i) * (0.75 + Math.random() * 0.5);
+      await new Promise((r) => setTimeout(r, backoff));
     }
   }
   throw lastErr;
@@ -469,27 +504,59 @@ async function refreshChain() {
   state.loading = true;
   $("refresh-btn").disabled = true;
   try {
-    const [homeMd, menuMd, lbMd, wallMd, dayRaw] = await Promise.all([
-      qrender(""), qrender("menu"), qrender("leaderboard"), qrender("wall"),
-      qeval("CurrentDay()").catch(() => null),
-    ]);
-    state.home = parseHome(homeMd);
-    state.day = parseEvalInt(dayRaw) != null ? parseEvalInt(dayRaw) : state.home.day;
-    state.quests = state.home.quests;
-    state.menu = parseMenu(menuMd);
-    state.leaderboard = parseLeaderboard(lbMd);
-    state.wall = parseWall(wallMd);
-    if (state.myAddress) {
-      const cardMd = await qrender("gnome/" + state.myAddress).catch(() => null);
-      if (cardMd) state.myGnome = parseGnomeCard(cardMd, state.myAddress);
+    // Every section settles independently: a section updates from its
+    // own read when that read succeeds and keeps its last-good content
+    // when it fails. One dropped read must never blank or alarm the
+    // whole board — the red banner is reserved for the core home read
+    // failing after all retries, i.e. the chain genuinely unreachable.
+    const jobs = [
+      ["home", qrender("")],
+      ["menu", qrender("menu")],
+      ["leaderboard", qrender("leaderboard")],
+      ["wall", qrender("wall")],
+      ["day", qeval("CurrentDay()")],
+    ];
+    if (state.myAddress) jobs.push(["card", qrender("gnome/" + state.myAddress)]);
+    const settled = await Promise.allSettled(jobs.map((j) => j[1]));
+    const got = {};
+    settled.forEach((res, i) => {
+      if (res.status === "fulfilled") got[jobs[i][0]] = res.value;
+    });
+
+    const homeOk = !!got.home;
+    if (homeOk) {
+      state.home = parseHome(got.home);
+      state.quests = state.home.quests;
+      const dayFromEval = parseEvalInt(got.day);
+      state.day = dayFromEval != null ? dayFromEval : state.home.day;
+      state.chainOk = true;
     }
-    state.chainOk = true;
-    $("rpc-banner").hidden = true;
-    $("last-updated").textContent = "live · updated " + new Date().toLocaleTimeString();
+    if (got.menu) state.menu = parseMenu(got.menu);
+    if (got.leaderboard) state.leaderboard = parseLeaderboard(got.leaderboard);
+    if (got.wall) state.wall = parseWall(got.wall);
+    if (got.card) state.myGnome = parseGnomeCard(got.card, state.myAddress);
+
+    const stale = ["menu", "leaderboard", "wall"].filter((n) => !got[n]);
+    const now = new Date().toLocaleTimeString();
+    if (!homeOk) {
+      $("rpc-banner").hidden = false;
+      $("last-updated").textContent = state.home
+        ? "chain unreachable — showing last known state"
+        : "chain unreachable — waiting for the first read";
+    } else {
+      $("rpc-banner").hidden = true;
+      $("last-updated").textContent = stale.length
+        ? "live · updated " + now + " · " + stale.join(", ") + " from the last successful read"
+        : "live · updated " + now;
+    }
   } catch (e) {
-    state.chainOk = false;
-    $("rpc-banner").hidden = false;
-    $("last-updated").textContent = "chain unreachable — showing last known state";
+    // Unexpected failure outside the settled reads (e.g. a parse
+    // blowup): fall back to the banner only if we have never read the
+    // board; otherwise keep showing last-known state quietly.
+    if (!state.chainOk) $("rpc-banner").hidden = false;
+    $("last-updated").textContent = state.home
+      ? "chain unreachable — showing last known state"
+      : "chain unreachable — waiting for the first read";
   } finally {
     state.loading = false;
     $("refresh-btn").disabled = false;
