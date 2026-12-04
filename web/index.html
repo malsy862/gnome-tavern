@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gnome Tavern — play on Gno.land</title>
+<meta name="description" content="The Gnome Tavern is a tiny tavern that lives entirely on-chain on Gno.land. Register a gnome, work shifts, finish the daily quest board, level up — right from your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a1a0e'/%3E%3Cpath d='M14 32 Q32 4 50 32 Q32 25 14 32 Z' fill='%23b8433a'/%3E%3Ccircle cx='41' cy='13' r='3.5' fill='%23ffca6a'/%3E%3Ccircle cx='32' cy='36' r='9' fill='%23f0bd93'/%3E%3Cpath d='M24 40 q8 12 16 0 q-2 9 -8 11 q-6 -2 -8 -11' fill='%23f2ede2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="brand">
+    <svg class="brand-logo" viewBox="0 0 64 64" width="54" height="54" role="img" aria-label="The Gnome Tavern logo">
+      <rect width="64" height="64" rx="14" fill="#2a1a0e"/>
+      <path d="M14 32 Q32 4 50 32 Q32 25 14 32 Z" fill="#b8433a"/>
+      <circle cx="41" cy="13" r="3.5" fill="#ffca6a"/>
+      <circle cx="32" cy="36" r="9" fill="#f0bd93"/>
+      <circle cx="29" cy="35" r="1.3" fill="#2c1a0c"/><circle cx="35" cy="35" r="1.3" fill="#2c1a0c"/>
+      <path d="M24 40 q8 12 16 0 q-2 9 -8 11 q-6 -2 -8 -11" fill="#f2ede2"/>
+      <rect x="45" y="40" width="9" height="8" rx="2" fill="#c98f3d"/>
+      <rect x="45" y="40" width="9" height="3" rx="1.5" fill="#fff3d6"/>
+    </svg>
+    <div class="brand-text">
+      <h1>The Gnome Tavern</h1>
+      <p class="tagline">A tiny tavern that lives entirely on-chain · Gno.land Onyx testnet</p>
+    </div>
+  </div>
+  <div class="wallet-box">
+    <div id="wallet-state" class="wallet-state">
+      <button id="connect-btn" class="btn btn-primary" type="button">Connect Adena wallet</button>
+      <p id="wallet-hint" class="wallet-hint"></p>
+    </div>
+    <div id="account-chip" class="account-chip" hidden>
+      <span class="acct-dot" aria-hidden="true"></span>
+      <span id="account-name" class="acct-name"></span>
+      <span id="account-addr" class="acct-addr"></span>
+      <span id="account-balance" class="acct-balance"></span>
+    </div>
+  </div>
+</header>
+
+<!-- Animated tavern scene -->
+<section class="scene-wrap" aria-hidden="true">
+  <div class="scene" id="scene">
+    <div class="scene-sky"></div>
+    <svg class="scene-svg" viewBox="0 0 960 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Inside the Gnome Tavern">
+      <!-- back wall beams -->
+      <rect x="0" y="0" width="960" height="300" fill="none"/>
+      <g class="beams" stroke="#3a2415" stroke-width="10" opacity="0.35">
+        <line x1="120" y1="0" x2="120" y2="300"/><line x1="480" y1="0" x2="480" y2="300"/><line x1="840" y1="0" x2="840" y2="300"/>
+        <line x1="0" y1="70" x2="960" y2="70"/>
+      </g>
+      <!-- window with moon -->
+      <g class="window">
+        <rect x="742" y="34" width="128" height="128" rx="10" fill="#16283f"/>
+        <circle class="moon" cx="828" cy="72" r="17" fill="#f4e3b2"/>
+        <circle cx="776" cy="58" r="2.4" fill="#cfe4ff"/><circle cx="800" cy="118" r="2" fill="#cfe4ff"/>
+        <circle cx="852" cy="128" r="2.4" fill="#cfe4ff"/><circle cx="762" cy="96" r="1.8" fill="#cfe4ff"/>
+        <rect x="742" y="34" width="128" height="128" rx="10" fill="none" stroke="#5a3a1e" stroke-width="8"/>
+        <line x1="806" y1="34" x2="806" y2="162" stroke="#5a3a1e" stroke-width="6"/>
+        <line x1="742" y1="98" x2="870" y2="98" stroke="#5a3a1e" stroke-width="6"/>
+      </g>
+      <!-- hanging lanterns -->
+      <g class="lantern lantern-a">
+        <line x1="250" y1="0" x2="250" y2="42" stroke="#2c1a0c" stroke-width="4"/>
+        <rect x="234" y="42" width="32" height="40" rx="8" fill="#ffca6a"/>
+        <rect x="234" y="42" width="32" height="40" rx="8" fill="none" stroke="#7a4d1c" stroke-width="4"/>
+        <circle class="lantern-glow" cx="250" cy="62" r="30" fill="#ffb84d" opacity="0.25"/>
+      </g>
+      <g class="lantern lantern-b">
+        <line x1="620" y1="0" x2="620" y2="30" stroke="#2c1a0c" stroke-width="4"/>
+        <rect x="606" y="30" width="28" height="36" rx="8" fill="#ffd98a"/>
+        <rect x="606" y="30" width="28" height="36" rx="8" fill="none" stroke="#7a4d1c" stroke-width="4"/>
+        <circle class="lantern-glow" cx="620" cy="48" r="26" fill="#ffb84d" opacity="0.22"/>
+      </g>
+      <!-- fireplace -->
+      <g class="fireplace">
+        <rect x="36" y="150" width="150" height="118" rx="10" fill="#5b4232"/>
+        <rect x="58" y="182" width="106" height="86" rx="8" fill="#241207"/>
+        <rect x="24" y="136" width="174" height="18" rx="6" fill="#6e4f38"/>
+        <g class="flames">
+          <path class="flame f1" d="M111 268 C 92 240, 100 214, 111 196 C 122 214, 130 240, 111 268 Z" fill="#ff7b2e"/>
+          <path class="flame f2" d="M111 268 C 99 248, 104 228, 111 214 C 118 228, 123 248, 111 268 Z" fill="#ffb84d"/>
+          <path class="flame f3" d="M111 268 C 104 254, 107 240, 111 230 C 115 240, 118 254, 111 268 Z" fill="#ffe9a8"/>
+        </g>
+        <rect x="76" y="262" width="70" height="10" rx="5" fill="#3a2415"/>
+        <g class="embers">
+          <circle class="ember e1" cx="98" cy="252" r="3" fill="#ffca6a"/>
+          <circle class="ember e2" cx="118" cy="246" r="2.4" fill="#ff9d45"/>
+          <circle class="ember e3" cx="108" cy="258" r="2" fill="#ffe9a8"/>
+        </g>
+      </g>
+      <!-- patrons at a table -->
+      <g class="patron patron-a">
+        <ellipse cx="330" cy="262" rx="66" ry="10" fill="#2c1a0c" opacity="0.35"/>
+        <rect x="272" y="238" width="116" height="14" rx="6" fill="#6e4f38"/>
+        <g class="patron-body">
+          <circle cx="306" cy="196" r="17" fill="#e8b08a"/>
+          <path d="M289 192 a17 17 0 0 1 34 0 z" fill="#7a4d1c"/>
+          <rect x="290" y="212" width="32" height="28" rx="9" fill="#4d6b8a"/>
+          <g class="mug mug-a">
+            <rect x="322" y="222" width="16" height="14" rx="3" fill="#c98f3d"/>
+            <rect x="322" y="222" width="16" height="5" rx="2" fill="#fff3d6"/>
+          </g>
+        </g>
+      </g>
+      <g class="patron patron-b">
+        <g class="patron-body">
+          <circle cx="392" cy="202" r="15" fill="#d99e74"/>
+          <path d="M377 198 a15 15 0 0 1 30 0 z" fill="#3f5a36"/>
+          <rect x="378" y="216" width="28" height="24" rx="8" fill="#8a4d5a"/>
+          <g class="mug mug-b">
+            <rect x="356" y="226" width="15" height="13" rx="3" fill="#c98f3d"/>
+            <rect x="356" y="226" width="15" height="5" rx="2" fill="#fff3d6"/>
+          </g>
+        </g>
+      </g>
+      <!-- the gnome keeper behind the counter -->
+      <g class="keeper" id="keeper">
+        <ellipse cx="700" cy="272" rx="120" ry="10" fill="#2c1a0c" opacity="0.35"/>
+        <g class="keeper-body">
+          <!-- body / apron -->
+          <rect x="662" y="196" width="66" height="58" rx="14" fill="#5d7d43"/>
+          <rect x="676" y="208" width="38" height="40" rx="8" fill="#e8dcc0"/>
+          <!-- beard -->
+          <path d="M668 168 q27 44 54 0 q-4 40 -27 46 q-23 -6 -27 -46" fill="#f2ede2"/>
+          <!-- face -->
+          <circle cx="695" cy="152" r="26" fill="#f0bd93"/>
+          <circle cx="686" cy="150" r="3.2" fill="#2c1a0c"/>
+          <circle cx="704" cy="150" r="3.2" fill="#2c1a0c"/>
+          <circle cx="695" cy="160" r="4.6" fill="#e59a6d"/>
+          <path d="M686 168 q9 6 18 0" stroke="#a35b2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="674" cy="160" r="5" fill="#f49b7a" opacity="0.55"/>
+          <circle cx="716" cy="160" r="5" fill="#f49b7a" opacity="0.55"/>
+          <!-- pointy hat -->
+          <path d="M664 140 Q695 62 726 138 Q695 126 664 140 Z" fill="#b8433a"/>
+          <ellipse cx="695" cy="140" rx="33" ry="7" fill="#93322b"/>
+          <circle class="hat-bell" cx="712" cy="86" r="6" fill="#ffca6a"/>
+          <!-- serving arm + tray -->
+          <g class="serve-arm">
+            <rect x="716" y="204" width="34" height="13" rx="6.5" fill="#5d7d43"/>
+            <g class="tray">
+              <rect x="742" y="192" width="46" height="7" rx="3.5" fill="#9aa3ad"/>
+              <rect x="752" y="176" width="15" height="16" rx="3" fill="#c98f3d"/>
+              <rect x="752" y="176" width="15" height="5" rx="2" fill="#fff3d6"/>
+              <circle cx="776" cy="186" r="6" fill="#e2703a"/>
+            </g>
+          </g>
+        </g>
+        <!-- counter -->
+        <rect x="600" y="246" width="230" height="16" rx="6" fill="#7a4d1c"/>
+        <rect x="612" y="262" width="206" height="26" fill="#5a3a1e"/>
+      </g>
+      <!-- floor -->
+      <rect x="0" y="288" width="960" height="12" fill="#2c1a0c" opacity="0.5"/>
+    </svg>
+    <div class="floaters" id="floaters"></div>
+    <div class="levelup-banner" id="levelup-banner" hidden>⭐ Level up! ⭐</div>
+  </div>
+</section>
+
+<!-- Live stats strip -->
+<section class="stats-strip" aria-label="Live tavern statistics">
+  <div class="stat"><span class="stat-label">Tavern day</span><span class="stat-value" id="stat-day">…</span></div>
+  <div class="stat"><span class="stat-label">Gnomes</span><span class="stat-value" id="stat-gnomes">…</span></div>
+  <div class="stat"><span class="stat-label">Items served</span><span class="stat-value" id="stat-serves">…</span></div>
+  <div class="stat stat-me" id="stat-me" hidden>
+    <span class="stat-label">My gnome</span>
+    <span class="stat-value" id="stat-me-name">—</span>
+    <span class="xpbar" role="img" aria-label="Experience progress"><span class="xpbar-fill" id="xpbar-fill"></span></span>
+    <span class="stat-sub" id="stat-me-sub"></span>
+  </div>
+  <div class="stat stat-refresh">
+    <span class="stat-label">Chain data</span>
+    <span class="stat-sub" id="last-updated">loading…</span>
+    <button id="refresh-btn" class="btn btn-ghost" type="button">↻ Refresh</button>
+  </div>
+</section>
+
+<div id="rpc-banner" class="rpc-banner" hidden>
+  <span>⚠ The tavern could not be reached on-chain. The Onyx RPC may be busy — nothing here is faked, the board is simply waiting for the chain.</span>
+  <button id="rpc-retry" class="btn btn-small" type="button">Retry</button>
+</div>
+
+<nav class="tabs" aria-label="Tavern sections">
+  <button class="tab active" data-view="board" type="button">🍺 Board</button>
+  <button class="tab" data-view="menu" type="button">🍲 Menu</button>
+  <button class="tab" data-view="quests" type="button">🗺 Quests</button>
+  <button class="tab" data-view="leaderboard" type="button">🏆 Leaderboard</button>
+  <button class="tab" data-view="wall" type="button">📌 Wall</button>
+  <button class="tab" data-view="play" type="button">🎮 Play</button>
+</nav>
+
+<main>
+  <!-- BOARD -->
+  <section class="view active" id="view-board">
+    <div class="card">
+      <h2>Today at the tavern</h2>
+      <p class="lede">Every number below is read live from the realm on the Onyx testnet — rendered by the
+      realm itself, exactly as it appears on gnoweb. Serve, claim and feast from the <strong>Play</strong> tab
+      with an Adena wallet.</p>
+      <div id="board-quests" class="quest-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+    <div class="card">
+      <h2>Top gnomes</h2>
+      <div id="board-leaderboard"></div>
+    </div>
+    <div class="card">
+      <h2>Latest from the wall</h2>
+      <div id="board-wall"></div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="view" id="view-menu">
+    <div class="card">
+      <h2>The menu ladder</h2>
+      <p class="lede">Six items, from a humble Barley Soup to the legendary Dragonfire Stew. Better items pay
+      more coins and XP but need a higher gnome level. Every 40 XP is a new level; at most 40 serves per tavern day.</p>
+      <div id="menu-grid" class="menu-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </section>
+
+  <!-- QUESTS -->
+  <section class="view" id="view-quests">
+    <div class="card">
+      <h2>Quest board — <span id="quests-day">today</span></h2>
+      <p class="lede">Three quests a day, drawn deterministically from a pool of eight — the board is identical
+      for every gnome and nobody can re-roll it. Do the work by serving, then claim the reward once.</p>
+      <div id="quest-grid" class="quest-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section class="view" id="view-leaderboard">
+    <div class="card">
+      <h2>Leaderboard</h2>
+      <p class="lede">Every gnome in the tavern, ranked by XP. Gnome cards live at wallet addresses —
+      use the lookup below to view any gnome's card straight from the chain.</p>
+      <div id="full-leaderboard"></div>
+    </div>
+  </section>
+
+  <!-- WALL -->
+  <section class="view" id="view-wall">
+    <div class="card">
+      <h2>The tavern wall</h2>
+      <p class="lede">Notes pinned by the gnomes — the wall keeps the last 30. Pin your own from the Play tab.</p>
+      <div id="wall-list" class="wall-list"></div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="view" id="view-play">
+    <div class="card" id="play-gate">
+      <h2>Play the tavern</h2>
+      <div id="play-gate-body"></div>
+    </div>
+
+    <div class="card" id="my-gnome-card" hidden>
+      <h2>My gnome</h2>
+      <div id="my-gnome-body"></div>
+      <div class="action-row">
+        <button id="feast-btn" class="btn btn-primary" type="button">🍖 Feast — 50 coins for +15 XP</button>
+        <span class="action-note" id="feast-note"></span>
+      </div>
+    </div>
+
+    <div class="card" id="serve-card" hidden>
+      <h2>Work a shift</h2>
+      <p class="lede">Pick an item to serve it. Coins and XP land the moment your transaction confirms.</p>
+      <div id="serve-grid" class="menu-grid"></div>
+    </div>
+
+    <div class="card" id="note-card" hidden>
+      <h2>Pin a note to the wall</h2>
+      <form id="note-form">
+        <label class="visually-hidden" for="note-input">Your note</label>
+        <input id="note-input" type="text" maxlength="140" autocomplete="off"
+               placeholder="First round is on me!">
+        <div class="note-row">
+          <span class="char-count"><span id="note-count">0</span>/140</span>
+          <button class="btn btn-primary" type="submit" id="note-btn">📌 Pin note</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>How playing works</h2>
+      <ol class="howto">
+        <li><strong>Get the wallet.</strong> Install the <a href="https://adena.app" target="_blank" rel="noopener">Adena</a>
+        browser extension — it is the Gno.land wallet this tavern is built for.</li>
+        <li><strong>Connect.</strong> Use the button at the top of this page. If Adena is not on the Onyx
+        testnet yet, the tavern offers to add and switch to it for you.</li>
+        <li><strong>Get test GNOT.</strong> Playing costs only testnet gas. Claim free GNOT from the
+        <a href="https://faucet.gno.land" target="_blank" rel="noopener">Gno.land Faucet Hub</a> (choose the Onyx faucet).</li>
+        <li><strong>Register &amp; play.</strong> One gnome per address, names are unique. Serve from the menu,
+        finish quests, feast once a day, and leave a note on the wall.</li>
+        <li><strong>Signing happens in Adena.</strong> This page never holds keys and never signs for you —
+        every action opens Adena for your approval, and the result is a real transaction on chain
+        <code>onyx-1</code>.</li>
+      </ol>
+      <p class="fineprint">Tavern Coins are in-realm accounting only — no real funds ever move. The realm is
+      <code>gno.land/r/g17dvvky49vjqj6a4cjhwcvzctteqjm9stee000h/gnometavern</code>; you can cross-check every
+      number on this page against
+      <a href="https://latest.testnets.gno.land/r/g17dvvky49vjqj6a4cjhwcvzctteqjm9stee000h/gnometavern" target="_blank" rel="noopener">gnoweb</a>.</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast-zone" class="toast-zone" aria-live="polite"></div>
+
+<footer class="site-footer">
+  <p>Built for the Gnome Tavern Hackathon on Gno.land ·
+  <a href="https://github.com/malsy862/gnome-tavern" target="_blank" rel="noopener">Source on GitHub</a> ·
+  <a href="https://latest.testnets.gno.land/r/g17dvvky49vjqj6a4cjhwcvzctteqjm9stee000h/gnometavern" target="_blank" rel="noopener">Realm on gnoweb</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

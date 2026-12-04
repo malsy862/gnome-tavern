@@ -9,6 +9,18 @@ there is no backend and no off-chain game state.
 
 Built for the **Gnome Tavern Hackathon** (Gno.land) on DoraHacks.
 
+## 🎮 Play in your browser
+
+**▶ https://malsy862.github.io/gnome-tavern/**
+
+No command line needed: the web front-end (in [`web/`](web/)) reads the
+tavern live from the chain — board, menu, quest board, leaderboard,
+wall, gnome cards — and lets you actually play. Connect the
+[Adena](https://adena.app) wallet, let it switch you to the Onyx
+testnet, grab free test GNOT from the faucet, register your gnome and
+start serving. Every action is a real `MsgCall` transaction signed in
+Adena; the page itself holds no keys and keeps no state of its own.
+
 ## Play it live (Onyx testnet)
 
 - **Realm:** `gno.land/r/g17dvvky49vjqj6a4cjhwcvzctteqjm9stee000h/gnometavern`
@@ -78,6 +90,9 @@ r/gnometavern/                the realm: state, caller auth, gnoweb rendering
   gnometavern.gno             Register / Serve / ClaimQuest / Feast / PostNote + views
   render.gno                  Render() pages: board, menu, quests, leaderboard, wall, gnome cards
   gnometavern_test.gno        5 end-to-end realm tests (two players)
+web/                          browser front-end (static, no build step)
+  index.html / styles.css     animated tavern UI: board, menu, quests, leaderboard, wall, play
+  app.js                      live vm/qrender + vm/qeval reads; Adena DoContract calls
 scripts/
   deploy.sh                   deploy both packages to Onyx (after faucet funding)
   verify.sh                   two-player on-chain verification run
