@@ -270,9 +270,16 @@ function toast(msg, kind, hash) {
 
 /* ---------------- floaters & scene animation ---------------- */
 
+function playServeAnim() {
+  const scene = $("scene");
+  scene.classList.remove("serving");
+  void scene.offsetWidth; // restart the animation
+  scene.classList.add("serving");
+  setTimeout(() => scene.classList.remove("serving"), 1300);
+}
+
 function spawnFloaters(items) {
   const zone = $("floaters");
-  const scene = $("scene");
   items.forEach((it, i) => {
     const el = document.createElement("span");
     el.className = "floater " + it.kind;
@@ -283,12 +290,7 @@ function spawnFloaters(items) {
     zone.appendChild(el);
     setTimeout(() => el.remove(), 2400);
   });
-  if (items.some((i) => i.kind === "coins" || i.kind === "xp")) {
-    scene.classList.remove("serving");
-    void scene.offsetWidth; // restart the animation
-    scene.classList.add("serving");
-    setTimeout(() => scene.classList.remove("serving"), 1300);
-  }
+  if (items.some((i) => i.kind === "coins" || i.kind === "xp")) playServeAnim();
 }
 
 function celebrateLevelUp(level) {
@@ -299,6 +301,229 @@ function celebrateLevelUp(level) {
   void b.offsetWidth;
   b.style.animation = "";
   setTimeout(() => { b.hidden = true; }, 2650);
+}
+
+/* ---------------- scene life: living gnomes ----------------
+ * Ambient character behaviour for the tavern scene. Purely
+ * presentational: it reads the same live state as everything else
+ * (the leaderboard drives the crown; refresh diffs drive the
+ * celebrations) and never touches the RPC layer. All loops stand
+ * down for prefers-reduced-motion — the CSS media query already
+ * freezes keyframe motion, and the JS timers check the same flag. */
+
+const REDUCED_MOTION = !!(
+  window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+);
+
+const TAVERN_LINES = [
+  "First round's on the house!",
+  "Mind the Dragonfire Stew — it bites back.",
+  "Every coin in here is earned on-chain.",
+  "New quests at every tavern dawn!",
+  "The wall remembers everything.",
+  "Fresh Gnomebrew, straight from the chain!",
+  "Forty serves a day keeps the keeper busy.",
+  "Psst — level 5 unlocks the good stew.",
+];
+
+/* Bubble anchor points in the scene, in % of the scene box
+   (the SVG fills it exactly: 960x300 viewBox units / 10, / 3). */
+const GNOME_SPOTS = {
+  keeper: { left: "72.4%", top: "15%" },
+  patronA: { left: "31.9%", top: "52%" },
+  patronB: { left: "40.8%", top: "55%" },
+  walker: { left: "22%", top: "60%" },
+};
+
+function gnomeEl(key) {
+  return document.querySelector('[data-gnome="' + key + '"]');
+}
+
+let lastBubbleLine = -1;
+let bubbleTimer = null;
+
+function showBubble(key) {
+  const b = $("speech-bubble");
+  if (!b) return;
+  let i = Math.floor(Math.random() * TAVERN_LINES.length);
+  if (TAVERN_LINES.length > 1) {
+    while (i === lastBubbleLine) i = Math.floor(Math.random() * TAVERN_LINES.length);
+  }
+  lastBubbleLine = i;
+  const spot = GNOME_SPOTS[key] || GNOME_SPOTS.keeper;
+  b.style.left = spot.left;
+  b.style.top = spot.top;
+  if (key === "walker") {
+    // The walker moves: anchor the bubble over wherever he is now.
+    const el = gnomeEl("walker");
+    const scene = $("scene");
+    if (el && scene) {
+      const r = el.getBoundingClientRect();
+      const sr = scene.getBoundingClientRect();
+      if (sr.width > 0) {
+        b.style.left = ((r.left + r.width / 2 - sr.left) / sr.width * 100) + "%";
+      }
+    }
+  }
+  b.textContent = TAVERN_LINES[i];
+  b.hidden = false;
+  b.style.animation = "none";
+  void b.offsetWidth;
+  b.style.animation = "";
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => { b.hidden = true; }, 2700);
+}
+
+/** Make a scene gnome hop; optionally pop a speech bubble too. */
+function pokeGnome(key, withBubble) {
+  const el = gnomeEl(key);
+  if (!el) return;
+  el.classList.remove("react");
+  setTimeout(() => {
+    el.classList.add("react");
+    setTimeout(() => el.classList.remove("react"), 760);
+  }, 25);
+  if (withBubble) showBubble(key);
+}
+
+/* --- the errand gnome's stroll: fireplace -> counter -> back --- */
+
+let walkerX = 212;
+
+function startWalker() {
+  if (REDUCED_MOTION) return;
+  const w = $("walker");
+  const flip = $("walker-flip");
+  if (!w || !flip) return;
+  const STOPS = [212, 545]; // by the fireplace / in front of the counter
+  let at = 0;               // index of the stop he is standing at
+  function leg() {
+    if (document.hidden) { setTimeout(leg, 4000); return; }
+    const target = STOPS[1 - at];
+    flip.classList.toggle("flip", target < walkerX); // face the way he walks
+    w.classList.add("walking");
+    walkerX = target;
+    w.style.transform = "translate(" + target + "px, 224px)";
+    setTimeout(() => {
+      w.classList.remove("walking");
+      at = 1 - at;
+      // a short breather at the counter, a longer one by the fire
+      setTimeout(leg, at === 1 ? 4600 : 7000);
+    }, 7300);
+  }
+  setTimeout(leg, 2600);
+}
+
+/* --- the patrons' cheers: mugs up, clink, sparkle --- */
+
+function scheduleCheers() {
+  if (REDUCED_MOTION) return;
+  setTimeout(() => {
+    if (!document.hidden) {
+      const s = $("scene");
+      if (s) {
+        s.classList.remove("cheering");
+        void s.offsetWidth;
+        s.classList.add("cheering");
+        setTimeout(() => s.classList.remove("cheering"), 1700);
+      }
+    }
+    scheduleCheers();
+  }, 13000 + Math.random() * 9000);
+}
+
+/* --- celebrations: confetti + a hop, driven by real refresh diffs --- */
+
+const CONFETTI_COLORS = ["#ffca6a", "#ffb84d", "#9be15d", "#f6ead2", "#ff9d8a"];
+const CONFETTI_SPOTS = {
+  patronA: { left: "32%", top: "50%" },
+  keeper: { left: "72%", top: "38%" },
+};
+
+function spawnConfetti(key) {
+  if (REDUCED_MOTION) return;
+  const spot = CONFETTI_SPOTS[key];
+  if (!spot) return;
+  const zone = $("floaters");
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement("span");
+    el.className = "confetti";
+    const size = 5 + Math.random() * 5;
+    el.style.width = size + "px";
+    el.style.height = size + "px";
+    if (Math.random() < 0.4) el.style.borderRadius = "50%";
+    el.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    el.style.left = spot.left;
+    el.style.top = spot.top;
+    el.style.setProperty("--dx", Math.round(-84 + Math.random() * 168) + "px");
+    el.style.setProperty("--dy", Math.round(-96 + Math.random() * 44) + "px");
+    el.style.setProperty("--rot", Math.round(-260 + Math.random() * 520) + "deg");
+    el.style.animationDuration = (0.95 + Math.random() * 0.4) + "s";
+    zone.appendChild(el);
+    setTimeout(() => el.remove(), 1600);
+  }
+}
+
+function celebrateAt(key) {
+  pokeGnome(key, false);
+  spawnConfetti(key);
+}
+
+/* Snapshots across refreshes. A celebration fires only when a read
+   that just succeeded shows the reigning No. 1 — or the viewer's own
+   gnome — ahead of where the previous successful read left them.
+   First reads only set the baseline; nothing fires on page load. */
+let prevTop = null;
+let prevMine = null;
+
+function noteCelebrations(got) {
+  const top = state.leaderboard && state.leaderboard.length ? state.leaderboard[0] : null;
+  let target = null;
+  if (got.leaderboard && prevTop && top && top.name === prevTop.name &&
+      (top.xp > prevTop.xp || top.level > prevTop.level)) {
+    target = "patronA"; // the crowned gnome gained ground
+  }
+  if (got.card && prevMine && state.myGnome &&
+      (state.myGnome.xp > prevMine.xp || state.myGnome.level > prevMine.level)) {
+    // The viewer's own gnome gained: if that gnome is also No. 1 the
+    // crowned patron celebrates, otherwise the keeper cheers them on.
+    target = top && state.myGnome.name === top.name ? "patronA" : "keeper";
+  }
+  if (got.leaderboard && top) prevTop = { name: top.name, xp: top.xp, level: top.level };
+  if (got.card && state.myGnome) prevMine = { xp: state.myGnome.xp, level: state.myGnome.level };
+  if (target && !document.hidden) celebrateAt(target);
+}
+
+/** Crown + name tag on the scene's champion seat, from the live board. */
+function updateChamp() {
+  const crown = $("champ-crown");
+  const name = $("champ-name");
+  if (!crown || !name) return;
+  const top = state.leaderboard && state.leaderboard.length ? state.leaderboard[0] : null;
+  if (top && top.name) {
+    crown.hidden = false;
+    name.textContent = top.name;
+  } else {
+    crown.hidden = true;
+    name.textContent = "";
+  }
+}
+
+function initSceneLife() {
+  document.querySelectorAll(".scene-gnome").forEach((el) => {
+    const key = el.getAttribute("data-gnome");
+    let last = 0;
+    const poke = () => {
+      const now = Date.now();
+      if (now - last < 1100) return; // hover gliding across must not spam
+      last = now;
+      pokeGnome(key, true);
+    };
+    el.addEventListener("mouseenter", poke);
+    el.addEventListener("click", poke);
+  });
+  startWalker();
+  scheduleCheers();
 }
 
 /* ---------------- rendering ---------------- */
@@ -394,6 +619,7 @@ function leaderboardHTML(rows, full) {
 function renderLeaderboards() {
   $("board-leaderboard").innerHTML = leaderboardHTML(state.leaderboard.slice(0, 10), false);
   $("full-leaderboard").innerHTML = leaderboardHTML(state.leaderboard, true);
+  updateChamp();
 }
 
 function wallHTML(notes) {
@@ -535,6 +761,8 @@ async function refreshChain() {
     if (got.leaderboard) state.leaderboard = parseLeaderboard(got.leaderboard);
     if (got.wall) state.wall = parseWall(got.wall);
     if (got.card) state.myGnome = parseGnomeCard(got.card, state.myAddress);
+
+    noteCelebrations(got);
 
     const stale = ["menu", "leaderboard", "wall"].filter((n) => !got[n]);
     const now = new Date().toLocaleTimeString();
@@ -814,6 +1042,7 @@ async function onServe(itemId, btn) {
   try {
     await withBusy(btn, "Serving…", async () => {
       const r = await callRealm("Serve", [itemId]);
+      playServeAnim(); // the keeper works the serve, floaters or not
       diffFloaters(r.before, r.after);
       if (r.after && item) {
         toast(r.after.name + " served " + item.name + ": +" + item.coins + " coins, +" + item.xp + " XP.", "success", r.hash);
@@ -831,6 +1060,7 @@ async function onClaim(slot, btn) {
       const r = await callRealm("ClaimQuest", [slot]);
       state.claimedLocal[state.day + ":" + slot] = true;
       try { localStorage.setItem("gt-claimed", JSON.stringify(state.claimedLocal)); } catch (e) {}
+      pokeGnome("keeper", false); // the keeper hops for a claimed quest
       diffFloaters(r.before, r.after);
       toast("Quest complete: " + (q ? q.title : "quest") + "! Rewards are in.", "success", r.hash);
       renderQuests();
@@ -948,6 +1178,7 @@ function init() {
   });
 
   updateWalletUI();
+  initSceneLife();
   refreshChain();
   setInterval(() => { if (!document.hidden) refreshChain(); }, 45000);
 }

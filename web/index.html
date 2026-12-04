@@ -97,32 +97,96 @@
         </g>
       </g>
       <!-- patrons at a table -->
-      <g class="patron patron-a">
+      <g class="patron patron-a scene-gnome" data-gnome="patronA">
         <ellipse cx="330" cy="262" rx="66" ry="10" fill="#2c1a0c" opacity="0.35"/>
         <rect x="272" y="238" width="116" height="14" rx="6" fill="#6e4f38"/>
         <g class="patron-body">
           <circle cx="306" cy="196" r="17" fill="#e8b08a"/>
           <path d="M289 192 a17 17 0 0 1 34 0 z" fill="#7a4d1c"/>
+          <g class="eyes eyes-a">
+            <circle cx="300" cy="195" r="2.2" fill="#2c1a0c"/>
+            <circle cx="312" cy="195" r="2.2" fill="#2c1a0c"/>
+          </g>
+          <circle cx="306" cy="202" r="2.8" fill="#d99e74"/>
+          <!-- the reigning No. 1 gnome's crown + name tag (leaderboard-driven) -->
+          <g class="champ-crown" id="champ-crown" hidden>
+            <path d="M286 178 L290 161 L299 171 L306 157 L313 171 L322 161 L326 178 Z" fill="#ffca6a" stroke="#a8741a" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect x="286" y="176" width="40" height="5.5" rx="2.5" fill="#ffb84d" stroke="#a8741a" stroke-width="1.4"/>
+            <circle cx="290" cy="160" r="2.6" fill="#ffca6a" stroke="#a8741a" stroke-width="1.2"/>
+            <circle cx="306" cy="156" r="2.8" fill="#ffca6a" stroke="#a8741a" stroke-width="1.2"/>
+            <circle cx="322" cy="160" r="2.6" fill="#ffca6a" stroke="#a8741a" stroke-width="1.2"/>
+            <circle cx="306" cy="171" r="2.2" fill="#b8433a"/>
+          </g>
           <rect x="290" y="212" width="32" height="28" rx="9" fill="#4d6b8a"/>
-          <g class="mug mug-a">
-            <rect x="322" y="222" width="16" height="14" rx="3" fill="#c98f3d"/>
-            <rect x="322" y="222" width="16" height="5" rx="2" fill="#fff3d6"/>
+          <g class="mug-arm arm-a">
+            <g class="mug mug-a">
+              <rect x="322" y="222" width="16" height="14" rx="3" fill="#c98f3d"/>
+              <rect x="322" y="222" width="16" height="5" rx="2" fill="#fff3d6"/>
+            </g>
           </g>
         </g>
+        <text class="champ-name" id="champ-name" x="330" y="284" text-anchor="middle"></text>
       </g>
-      <g class="patron patron-b">
+      <g class="patron patron-b scene-gnome" data-gnome="patronB">
         <g class="patron-body">
           <circle cx="392" cy="202" r="15" fill="#d99e74"/>
           <path d="M377 198 a15 15 0 0 1 30 0 z" fill="#3f5a36"/>
+          <g class="eyes eyes-b">
+            <circle cx="387" cy="201" r="2" fill="#2c1a0c"/>
+            <circle cx="397" cy="201" r="2" fill="#2c1a0c"/>
+          </g>
+          <circle cx="392" cy="207" r="2.5" fill="#c98a5e"/>
           <rect x="378" y="216" width="28" height="24" rx="8" fill="#8a4d5a"/>
-          <g class="mug mug-b">
-            <rect x="356" y="226" width="15" height="13" rx="3" fill="#c98f3d"/>
-            <rect x="356" y="226" width="15" height="5" rx="2" fill="#fff3d6"/>
+          <g class="mug-arm arm-b">
+            <g class="mug mug-b">
+              <rect x="356" y="226" width="15" height="13" rx="3" fill="#c98f3d"/>
+              <rect x="356" y="226" width="15" height="5" rx="2" fill="#fff3d6"/>
+            </g>
+          </g>
+        </g>
+        <g class="doze" aria-hidden="true">
+          <text class="z z1" x="414" y="186">Z</text>
+          <text class="z z2" x="424" y="176">Z</text>
+          <text class="z z3" x="436" y="164">Z</text>
+        </g>
+      </g>
+      <!-- mug-clink sparkle (lit up by the periodic cheers) -->
+      <g class="clink-sparkle">
+        <path d="M347 192 L350.5 202.5 L361 206 L350.5 209.5 L347 220 L343.5 209.5 L333 206 L343.5 202.5 Z" fill="#ffe9a8"/>
+        <circle cx="330" cy="196" r="2.2" fill="#ffca6a"/>
+        <circle cx="364" cy="196" r="2.2" fill="#ffca6a"/>
+        <circle cx="347" cy="188" r="1.8" fill="#fff3d6"/>
+      </g>
+      <!-- the errand gnome, strolling the floor with a tray -->
+      <g class="walker scene-gnome" id="walker" data-gnome="walker" style="transform: translate(212px, 224px)">
+        <g class="walker-flip" id="walker-flip">
+          <g class="walker-bob" id="walker-bob">
+            <ellipse cx="0" cy="61" rx="21" ry="4" fill="#2c1a0c" opacity="0.35"/>
+            <rect class="leg leg-l" x="-11" y="44" width="8" height="16" rx="3.5" fill="#4a3520"/>
+            <rect class="leg leg-r" x="3" y="44" width="8" height="16" rx="3.5" fill="#4a3520"/>
+            <rect x="-15" y="18" width="30" height="29" rx="10" fill="#7a4d8a"/>
+            <rect x="-15" y="37" width="30" height="5" fill="#5a3a1e"/>
+            <circle cx="0" cy="8" r="12" fill="#e8b08a"/>
+            <path d="M-10 12 q10 15 20 0 q-3 10 -10 12 q-7 -2 -10 -12" fill="#d9d2c4"/>
+            <g class="eyes eyes-w">
+              <circle cx="-4.5" cy="7" r="1.6" fill="#2c1a0c"/>
+              <circle cx="4.5" cy="7" r="1.6" fill="#2c1a0c"/>
+            </g>
+            <circle cx="0" cy="11.5" r="2.6" fill="#d99e74"/>
+            <path d="M-14 2 Q0 -27 14 1 Q0 -5 -14 2 Z" fill="#3f6b8a"/>
+            <ellipse cx="0" cy="2" rx="15" ry="3.5" fill="#33536d"/>
+            <circle class="walker-bell" cx="7" cy="-12" r="3.2" fill="#ffca6a"/>
+            <g class="walker-tray">
+              <rect x="7" y="23" width="19" height="7" rx="3.5" fill="#7a4d8a"/>
+              <rect x="22" y="15" width="27" height="4.5" rx="2" fill="#9aa3ad"/>
+              <rect x="29" y="3" width="11" height="12" rx="2.5" fill="#c98f3d"/>
+              <rect x="29" y="3" width="11" height="4" rx="2" fill="#fff3d6"/>
+            </g>
           </g>
         </g>
       </g>
       <!-- the gnome keeper behind the counter -->
-      <g class="keeper" id="keeper">
+      <g class="keeper scene-gnome" id="keeper" data-gnome="keeper">
         <ellipse cx="700" cy="272" rx="120" ry="10" fill="#2c1a0c" opacity="0.35"/>
         <g class="keeper-body">
           <!-- body / apron -->
@@ -132,8 +196,10 @@
           <path d="M668 168 q27 44 54 0 q-4 40 -27 46 q-23 -6 -27 -46" fill="#f2ede2"/>
           <!-- face -->
           <circle cx="695" cy="152" r="26" fill="#f0bd93"/>
-          <circle cx="686" cy="150" r="3.2" fill="#2c1a0c"/>
-          <circle cx="704" cy="150" r="3.2" fill="#2c1a0c"/>
+          <g class="eyes eyes-k">
+            <circle cx="686" cy="150" r="3.2" fill="#2c1a0c"/>
+            <circle cx="704" cy="150" r="3.2" fill="#2c1a0c"/>
+          </g>
           <circle cx="695" cy="160" r="4.6" fill="#e59a6d"/>
           <path d="M686 168 q9 6 18 0" stroke="#a35b2a" stroke-width="3" fill="none" stroke-linecap="round"/>
           <circle cx="674" cy="160" r="5" fill="#f49b7a" opacity="0.55"/>
@@ -156,11 +222,18 @@
         <!-- counter -->
         <rect x="600" y="246" width="230" height="16" rx="6" fill="#7a4d1c"/>
         <rect x="612" y="262" width="206" height="26" fill="#5a3a1e"/>
+        <!-- a mug the keeper slides along the bar in his work loop -->
+        <g class="counter-mug">
+          <rect x="634" y="230" width="18" height="16" rx="3" fill="#8a4d5a"/>
+          <rect x="634" y="230" width="18" height="5" rx="2" fill="#fff3d6"/>
+          <path d="M652 234 a6 6 0 1 1 0 8" fill="none" stroke="#8a4d5a" stroke-width="3"/>
+        </g>
       </g>
       <!-- floor -->
       <rect x="0" y="288" width="960" height="12" fill="#2c1a0c" opacity="0.5"/>
     </svg>
     <div class="floaters" id="floaters"></div>
+    <div class="speech-bubble" id="speech-bubble" hidden></div>
     <div class="levelup-banner" id="levelup-banner" hidden>⭐ Level up! ⭐</div>
   </div>
 </section>

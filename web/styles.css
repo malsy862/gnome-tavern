@@ -132,7 +132,16 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; }
 @keyframes keeper-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
 .hat-bell { animation: bell-swing 3.4s ease-in-out infinite; transform-origin: 712px 80px; }
 @keyframes bell-swing { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-.serve-arm { transform-origin: 718px 210px; }
+.serve-arm { transform-origin: 718px 210px; animation: keeper-work 12s ease-in-out infinite; }
+@keyframes keeper-work {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  8%, 16%  { transform: rotate(-7deg) translateX(5px); }   /* a pour */
+  24%      { transform: rotate(-2deg) translateX(2px); }
+  34%, 44% { transform: rotate(-11deg) translateX(17px); } /* slide the mug along */
+  54%      { transform: rotate(-4deg) translateX(6px); }
+  62%, 70% { transform: rotate(3deg) translateX(-3px); }   /* wipe back */
+  80%      { transform: rotate(0deg) translateX(0); }
+}
 .scene.serving .serve-arm { animation: serve-motion 1.15s ease-in-out; }
 @keyframes serve-motion {
   0% { transform: rotate(0deg) translateX(0); }
@@ -175,6 +184,129 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; }
   25% { transform: translate(-50%, -50%) scale(1); }
   80% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -64%) scale(1.02); }
+}
+
+/* ---------- scene life: the gnomes are alive ---------- */
+
+/* blinking eyes (each pair pivots on its own eye line) */
+.eyes { animation: blink 4.8s ease-in-out infinite; }
+.eyes-k { transform-origin: 695px 150px; }
+.eyes-a { transform-origin: 306px 195px; animation-delay: -1.7s; }
+.eyes-b { transform-origin: 392px 201px; animation-delay: -3.1s; animation-duration: 5.6s; }
+.eyes-w { transform-origin: 0px 7px; animation-delay: -0.9s; animation-duration: 4.1s; }
+@keyframes blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94.5% { transform: scaleY(0.1); }
+}
+
+/* gentle idle sway for the seated patrons (their bodies keep bobbing) */
+.patron-a { transform-origin: 330px 262px; animation: patron-sway 6.4s ease-in-out infinite alternate; }
+.patron-b { transform-origin: 392px 240px; animation: patron-sway 7.3s ease-in-out infinite alternate-reverse; }
+@keyframes patron-sway { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
+
+/* the keeper's mug slides along the bar, is picked up, a fresh one appears */
+.counter-mug { animation: mug-slide 12s ease-in-out infinite; }
+@keyframes mug-slide {
+  0%, 26%  { transform: translateX(0); opacity: 1; }
+  44%      { transform: translateX(148px); opacity: 1; }
+  52%      { transform: translateX(148px); opacity: 0; }
+  60%      { transform: translateX(0); opacity: 0; }
+  68%, 100% { transform: translateX(0); opacity: 1; }
+}
+
+/* periodic cheers: both mugs swing together and clink with a sparkle */
+.mug-arm { }
+.arm-a { transform-origin: 330px 229px; }
+.arm-b { transform-origin: 363px 232px; }
+.scene.cheering .arm-a { animation: cheer-a 1.6s ease-in-out; }
+.scene.cheering .arm-b { animation: cheer-b 1.6s ease-in-out; }
+@keyframes cheer-a { 0%, 100% { transform: translate(0, 0); } 30%, 62% { transform: translate(11px, -16px); } }
+@keyframes cheer-b { 0%, 100% { transform: translate(0, 0); } 30%, 62% { transform: translate(-11px, -18px); } }
+.clink-sparkle { opacity: 0; transform-origin: 347px 206px; }
+.scene.cheering .clink-sparkle { animation: sparkle-pop 1.6s ease-out; }
+@keyframes sparkle-pop {
+  0%, 26%  { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  42%      { opacity: 1; transform: scale(1.15) rotate(10deg); }
+  62%      { opacity: 1; transform: scale(1) rotate(0deg); }
+  82%, 100% { opacity: 0; transform: scale(1.25) rotate(-8deg); }
+}
+
+/* patron B dozes: a slow stream of Z bubbles, then a pause */
+.doze text {
+  font-family: "Nunito", sans-serif; font-weight: 900; fill: #cfe4ff; opacity: 0;
+}
+.doze .z1 { font-size: 12px; animation: z-rise 9s ease-in infinite; }
+.doze .z2 { font-size: 15px; animation: z-rise 9s ease-in infinite; animation-delay: 1.5s; }
+.doze .z3 { font-size: 18px; animation: z-rise 9s ease-in infinite; animation-delay: 3s; }
+@keyframes z-rise {
+  0%   { opacity: 0; transform: translate(0, 4px) rotate(-4deg); }
+  12%  { opacity: 0.85; }
+  38%  { opacity: 0; transform: translate(7px, -16px) rotate(6deg); }
+  100% { opacity: 0; }
+}
+
+/* the errand gnome: JS drives the stroll (transform transitions),
+   CSS does the stepping, bobbing and hat bell */
+.walker { transition: transform 7.2s linear; will-change: transform; }
+.walker-flip { transform-box: fill-box; transform-origin: center; transition: transform 0.35s ease; }
+.walker-flip.flip { transform: scaleX(-1); }
+.walker.walking .walker-bob { animation: walk-bob 0.38s ease-in-out infinite alternate; }
+@keyframes walk-bob { from { transform: translateY(0); } to { transform: translateY(-2.6px); } }
+.walker .leg { transform-box: fill-box; transform-origin: 50% 0%; }
+.walker.walking .leg-l { animation: step 0.38s ease-in-out infinite alternate; }
+.walker.walking .leg-r { animation: step 0.38s ease-in-out infinite alternate-reverse; }
+@keyframes step { from { transform: rotate(-17deg); } to { transform: rotate(17deg); } }
+.walker-bell { transform-box: fill-box; transform-origin: center; animation: bell-swing 2.4s ease-in-out infinite; }
+
+/* the No. 1 gnome's crown + name tag */
+.champ-crown { transform-origin: 306px 168px; animation: crown-glint 3.2s ease-in-out infinite; }
+@keyframes crown-glint {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50%      { transform: scale(1.07) rotate(2deg); }
+}
+.champ-name {
+  font-family: "Nunito", sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0.4px;
+  fill: var(--gold); paint-order: stroke; stroke: rgba(28, 17, 10, 0.85); stroke-width: 3.5px;
+}
+
+/* poke a gnome: it hops, and a speech bubble pops */
+.scene-gnome { cursor: pointer; }
+.scene-gnome:hover { filter: brightness(1.09); }
+#keeper.react { animation: hop 0.7s ease; }
+.patron.react { animation: hop 0.7s ease; }
+#walker.react .walker-bob { animation: hop 0.7s ease; }
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  32%      { transform: translateY(-10px); }
+  55%      { transform: translateY(0); }
+  76%      { transform: translateY(-5px); }
+}
+.speech-bubble {
+  position: absolute; z-index: 3; transform: translate(-50%, -100%);
+  background: var(--parchment); color: var(--ink);
+  font-weight: 800; font-size: 14.5px; line-height: 1.35; text-align: center;
+  padding: 9px 13px; border-radius: 13px; max-width: min(230px, 62vw);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); pointer-events: none;
+  animation: bubble-pop 0.28s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.speech-bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+  border: 8px solid transparent; border-top-color: var(--parchment); border-bottom: none;
+}
+@keyframes bubble-pop {
+  from { opacity: 0; transform: translate(-50%, -92%) scale(0.8); }
+  to   { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+}
+
+/* celebration confetti (spawned by app.js on real XP/level gains) */
+.confetti {
+  position: absolute; border-radius: 2px; pointer-events: none;
+  animation: confetti-burst 1.15s ease-out forwards;
+}
+@keyframes confetti-burst {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  55%  { transform: translate(calc(var(--dx) * 0.75), var(--dy)) rotate(calc(var(--rot) * 0.7)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 52px)) rotate(var(--rot)); opacity: 0; }
 }
 
 /* ---------- stats strip ---------- */
