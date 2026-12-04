@@ -24,6 +24,12 @@
 
 * { box-sizing: border-box; }
 
+/* The `hidden` attribute must always win: class rules below set `display`
+   (flex / inline-flex) on elements that app.js shows and hides via
+   `hidden` — .rpc-banner, .account-chip, .stat — and an author display
+   rule otherwise overrides the UA [hidden] rule, leaving them visible. */
+[hidden] { display: none !important; }
+
 html { scroll-behavior: smooth; }
 
 body {
