@@ -291,6 +291,14 @@ function spawnFloaters(items) {
     setTimeout(() => el.remove(), 2400);
   });
   if (items.some((i) => i.kind === "coins" || i.kind === "xp")) playServeAnim();
+  // The same real deltas burst inside the scene, over the counter.
+  const gains = [];
+  items.forEach((it) => {
+    if (it.kind !== "coins" && it.kind !== "xp") return;
+    const m = /^\+(\d+)/.exec(it.text || "");
+    if (m) gains.push({ kind: it.kind, amount: parseInt(m[1], 10) });
+  });
+  if (gains.length) burstScenePopups(gains, "counter");
 }
 
 function celebrateLevelUp(level) {
@@ -301,6 +309,115 @@ function celebrateLevelUp(level) {
   void b.offsetWidth;
   b.style.animation = "";
   setTimeout(() => { b.hidden = true; }, 2650);
+  // …and the scene itself celebrates: the crowned patron when the
+  // viewer reigns, otherwise the keeper cheers them on.
+  const top = state.leaderboard && state.leaderboard.length ? state.leaderboard[0] : null;
+  sceneLevelUp(top && state.myGnome && top.name === state.myGnome.name ? "patronA" : "keeper");
+}
+
+/* --- in-scene pop-up bursts + the LEVEL UP moment ---
+ * The energy layer: the same real deltas the HTML floaters show,
+ * burst as chunky game text inside the SVG, and a radial-ray LEVEL
+ * UP behind the celebrating gnome. Presentational only; every
+ * number comes from a before/after chain diff, never invented. */
+
+const SVGNS = "http://www.w3.org/2000/svg";
+const POPUP_SPOTS = {
+  counter: { x: 775, y: 170 }, // over the counter, by the keeper's tray
+  patronA: { x: 306, y: 134 }, // over the champion's crown
+  keeper: { x: 775, y: 170 },
+};
+const RAY_CENTERS = {
+  patronA: { x: 306, y: 208 },
+  keeper: { x: 695, y: 168 },
+  counter: { x: 720, y: 190 },
+};
+const POP_STAR = "M0 -6 L1.8 -1.8 L6 0 L1.8 1.8 L0 6 L-1.8 1.8 L-6 0 L-1.8 -1.8 Z";
+
+function scenePopupGroup(spot, delay) {
+  const layer = $("scene-popups");
+  if (!layer || !spot) return null;
+  const outer = document.createElementNS(SVGNS, "g");
+  outer.setAttribute("transform", "translate(" + spot.x + " " + spot.y + ")");
+  const inner = document.createElementNS(SVGNS, "g");
+  inner.setAttribute("class", "scene-popup");
+  inner.style.animationDelay = (delay || 0) + "s";
+  outer.appendChild(inner);
+  layer.appendChild(outer);
+  setTimeout(() => outer.remove(), 1650 + (delay || 0) * 1000);
+  return inner;
+}
+
+function addPopupStar(parent, x, y, fill, delay) {
+  const s = document.createElementNS(SVGNS, "path");
+  s.setAttribute("d", POP_STAR);
+  s.setAttribute("class", "pop-star");
+  s.setAttribute("fill", fill);
+  s.setAttribute("transform", "translate(" + x + " " + y + ")");
+  s.style.animationDelay = delay + "s";
+  parent.appendChild(s);
+}
+
+function addPopupText(parent, cls, text, y) {
+  const t = document.createElementNS(SVGNS, "text");
+  t.setAttribute("class", cls);
+  t.setAttribute("x", "0");
+  t.setAttribute("y", String(y || 0));
+  t.textContent = text;
+  parent.appendChild(t);
+}
+
+/** Burst "+N COINS" / "+N XP" pop-ups inside the scene. `gains` is a
+ *  list of {kind: "coins"|"xp", amount} built from real deltas only. */
+function burstScenePopups(gains, spotKey) {
+  const spot = POPUP_SPOTS[spotKey] || POPUP_SPOTS.counter;
+  (gains || []).filter((g) => g.amount > 0).forEach((g, i) => {
+    const delay = i * 0.18;
+    const inner = scenePopupGroup(spot, delay);
+    if (!inner) return;
+    addPopupText(inner, g.kind === "coins" ? "pop-coins" : "pop-xp",
+      "+" + g.amount + (g.kind === "coins" ? " COINS" : " XP"), 0);
+    addPopupStar(inner, -36, -12, "#ffe9a8", delay + 0.05);
+    addPopupStar(inner, 38, -16, g.kind === "coins" ? "#ffca6a" : "#c9a7ff", delay + 0.16);
+    addPopupStar(inner, 4, -27, "#fff3d6", delay + 0.24);
+  });
+}
+
+/** The LEVEL UP moment: radial rays behind the celebrating gnome
+ *  plus a bold in-scene "LEVEL UP!" pop-up (the confetti burst and
+ *  hop come from celebrateAt, the banner from celebrateLevelUp). */
+function sceneLevelUp(key) {
+  const spot = POPUP_SPOTS[key] || POPUP_SPOTS.counter;
+  const inner = scenePopupGroup(spot, 0);
+  if (inner) {
+    addPopupText(inner, "pop-levelup", "LEVEL UP!", -4);
+    addPopupStar(inner, -66, -16, "#ffe9a8", 0.05);
+    addPopupStar(inner, 68, -18, "#ffca6a", 0.15);
+    addPopupStar(inner, 0, -32, "#fff3d6", 0.22);
+  }
+  if (REDUCED_MOTION) return; // rays are pure motion; the text stays
+  const target = gnomeEl(key);
+  const center = RAY_CENTERS[key] || RAY_CENTERS.counter;
+  if (!target || !target.parentNode || !center) return;
+  const outer = document.createElementNS(SVGNS, "g");
+  outer.setAttribute("transform", "translate(" + center.x + " " + center.y + ")");
+  const rays = document.createElementNS(SVGNS, "g");
+  rays.setAttribute("class", "levelup-rays");
+  for (let i = 0; i < 8; i++) {
+    const a = (i * 45 - 90) * Math.PI / 180;
+    const len = i % 2 ? 74 : 98;
+    const hw = 0.12; // half-width of the ray wedge, radians
+    const p = document.createElementNS(SVGNS, "polygon");
+    p.setAttribute("points",
+      "0,0 " +
+      (Math.cos(a - hw) * len).toFixed(1) + "," + (Math.sin(a - hw) * len).toFixed(1) + " " +
+      (Math.cos(a + hw) * len).toFixed(1) + "," + (Math.sin(a + hw) * len).toFixed(1));
+    p.setAttribute("fill", "#ffca6a");
+    rays.appendChild(p);
+  }
+  outer.appendChild(rays);
+  target.parentNode.insertBefore(outer, target); // behind the gnome
+  setTimeout(() => outer.remove(), 1700);
 }
 
 /* ---------------- scene life: living gnomes ----------------
@@ -425,7 +542,7 @@ function scheduleCheers() {
         s.classList.remove("cheering");
         void s.offsetWidth;
         s.classList.add("cheering");
-        setTimeout(() => s.classList.remove("cheering"), 1700);
+        setTimeout(() => s.classList.remove("cheering"), 1900);
       }
     }
     scheduleCheers();
@@ -479,19 +596,38 @@ let prevMine = null;
 function noteCelebrations(got) {
   const top = state.leaderboard && state.leaderboard.length ? state.leaderboard[0] : null;
   let target = null;
+  let gains = [];
+  let levelGain = false;
   if (got.leaderboard && prevTop && top && top.name === prevTop.name &&
       (top.xp > prevTop.xp || top.level > prevTop.level)) {
     target = "patronA"; // the crowned gnome gained ground
+    if (top.xp > prevTop.xp) gains.push({ kind: "xp", amount: top.xp - prevTop.xp });
+    if (typeof top.coins === "number" && typeof prevTop.coins === "number" &&
+        top.coins > prevTop.coins) {
+      gains.push({ kind: "coins", amount: top.coins - prevTop.coins });
+    }
+    if (top.level > prevTop.level) levelGain = true;
   }
   if (got.card && prevMine && state.myGnome &&
       (state.myGnome.xp > prevMine.xp || state.myGnome.level > prevMine.level)) {
     // The viewer's own gnome gained: if that gnome is also No. 1 the
     // crowned patron celebrates, otherwise the keeper cheers them on.
     target = top && state.myGnome.name === top.name ? "patronA" : "keeper";
+    gains = [];
+    if (state.myGnome.xp > prevMine.xp) gains.push({ kind: "xp", amount: state.myGnome.xp - prevMine.xp });
+    if (typeof state.myGnome.coins === "number" && typeof prevMine.coins === "number" &&
+        state.myGnome.coins > prevMine.coins) {
+      gains.push({ kind: "coins", amount: state.myGnome.coins - prevMine.coins });
+    }
+    if (state.myGnome.level > prevMine.level) levelGain = true;
   }
-  if (got.leaderboard && top) prevTop = { name: top.name, xp: top.xp, level: top.level };
-  if (got.card && state.myGnome) prevMine = { xp: state.myGnome.xp, level: state.myGnome.level };
-  if (target && !document.hidden) celebrateAt(target);
+  if (got.leaderboard && top) prevTop = { name: top.name, xp: top.xp, level: top.level, coins: top.coins };
+  if (got.card && state.myGnome) prevMine = { xp: state.myGnome.xp, level: state.myGnome.level, coins: state.myGnome.coins };
+  if (target && !document.hidden) {
+    celebrateAt(target);
+    if (gains.length) burstScenePopups(gains, target);
+    if (levelGain) sceneLevelUp(target);
+  }
 }
 
 /** Crown + name tag on the scene's champion seat, from the live board. */
@@ -501,10 +637,14 @@ function updateChamp() {
   if (!crown || !name) return;
   const top = state.leaderboard && state.leaderboard.length ? state.leaderboard[0] : null;
   if (top && top.name) {
-    crown.hidden = false;
+    // Toggle the attribute itself, not the `hidden` IDL property:
+    // reflection of that property on SVG elements is the one link in
+    // this chain a stub DOM cannot prove, and where it fails the
+    // [hidden] guard keeps the crown invisible forever.
+    crown.removeAttribute("hidden");
     name.textContent = top.name;
   } else {
-    crown.hidden = true;
+    crown.setAttribute("hidden", "");
     name.textContent = "";
   }
 }
