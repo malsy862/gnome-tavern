@@ -101,21 +101,27 @@
         <ellipse cx="330" cy="262" rx="66" ry="10" fill="#2c1a0c" opacity="0.35"/>
         <rect x="272" y="238" width="116" height="14" rx="6" fill="#6e4f38"/>
         <g class="patron-body">
-          <circle cx="306" cy="196" r="17" fill="#e8b08a"/>
-          <path d="M289 192 a17 17 0 0 1 34 0 z" fill="#7a4d1c"/>
-          <g class="eyes eyes-a">
-            <circle cx="300" cy="195" r="2.2" fill="#2c1a0c"/>
-            <circle cx="312" cy="195" r="2.2" fill="#2c1a0c"/>
-          </g>
-          <circle cx="306" cy="202" r="2.8" fill="#d99e74"/>
-          <!-- the reigning No. 1 gnome's crown + name tag (leaderboard-driven) -->
-          <g class="champ-crown" id="champ-crown" hidden>
-            <path d="M286 178 L290 161 L299 171 L306 157 L313 171 L322 161 L326 178 Z" fill="#ffca6a" stroke="#a8741a" stroke-width="1.6" stroke-linejoin="round"/>
-            <rect x="286" y="176" width="40" height="5.5" rx="2.5" fill="#ffb84d" stroke="#a8741a" stroke-width="1.4"/>
-            <circle cx="290" cy="160" r="2.6" fill="#ffca6a" stroke="#a8741a" stroke-width="1.2"/>
-            <circle cx="306" cy="156" r="2.8" fill="#ffca6a" stroke="#a8741a" stroke-width="1.2"/>
-            <circle cx="322" cy="160" r="2.6" fill="#ffca6a" stroke="#a8741a" stroke-width="1.2"/>
-            <circle cx="306" cy="171" r="2.2" fill="#b8433a"/>
+          <g class="head head-a">
+            <circle cx="306" cy="196" r="17" fill="#e8b08a"/>
+            <path d="M289 192 a17 17 0 0 1 34 0 z" fill="#7a4d1c"/>
+            <g class="eyes eyes-a">
+              <circle cx="300" cy="195" r="2.2" fill="#2c1a0c"/>
+              <circle cx="312" cy="195" r="2.2" fill="#2c1a0c"/>
+            </g>
+            <circle cx="306" cy="202" r="2.8" fill="#d99e74"/>
+            <!-- the reigning No. 1 gnome's crown (leaderboard-driven):
+                 LAST in the head group, so it always paints above the
+                 hair and face; toggled by attribute in updateChamp() -->
+            <g class="champ-crown" id="champ-crown" hidden>
+              <path d="M283 174 L287 153 L297 165 L306 149 L315 165 L325 153 L329 174 Z" fill="#ffca6a" stroke="#a8741a" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="283" y="170" width="46" height="8" rx="3" fill="#ffb84d" stroke="#a8741a" stroke-width="1.8"/>
+              <circle cx="287" cy="152" r="3" fill="#ffca6a" stroke="#a8741a" stroke-width="1.4"/>
+              <circle cx="306" cy="148" r="3.4" fill="#ffca6a" stroke="#a8741a" stroke-width="1.4"/>
+              <circle cx="325" cy="152" r="3" fill="#ffca6a" stroke="#a8741a" stroke-width="1.4"/>
+              <circle cx="294" cy="174" r="2" fill="#3f8a7a"/>
+              <circle cx="306" cy="174" r="2.6" fill="#b8433a"/>
+              <circle cx="318" cy="174" r="2" fill="#3f8a7a"/>
+            </g>
           </g>
           <rect x="290" y="212" width="32" height="28" rx="9" fill="#4d6b8a"/>
           <g class="mug-arm arm-a">
@@ -129,13 +135,15 @@
       </g>
       <g class="patron patron-b scene-gnome" data-gnome="patronB">
         <g class="patron-body">
-          <circle cx="392" cy="202" r="15" fill="#d99e74"/>
-          <path d="M377 198 a15 15 0 0 1 30 0 z" fill="#3f5a36"/>
-          <g class="eyes eyes-b">
-            <circle cx="387" cy="201" r="2" fill="#2c1a0c"/>
-            <circle cx="397" cy="201" r="2" fill="#2c1a0c"/>
+          <g class="head head-b">
+            <circle cx="392" cy="202" r="15" fill="#d99e74"/>
+            <path d="M377 198 a15 15 0 0 1 30 0 z" fill="#3f5a36"/>
+            <g class="eyes eyes-b">
+              <circle cx="387" cy="201" r="2" fill="#2c1a0c"/>
+              <circle cx="397" cy="201" r="2" fill="#2c1a0c"/>
+            </g>
+            <circle cx="392" cy="207" r="2.5" fill="#c98a5e"/>
           </g>
-          <circle cx="392" cy="207" r="2.5" fill="#c98a5e"/>
           <rect x="378" y="216" width="28" height="24" rx="8" fill="#8a4d5a"/>
           <g class="mug-arm arm-b">
             <g class="mug mug-b">
@@ -192,22 +200,24 @@
           <!-- body / apron -->
           <rect x="662" y="196" width="66" height="58" rx="14" fill="#5d7d43"/>
           <rect x="676" y="208" width="38" height="40" rx="8" fill="#e8dcc0"/>
-          <!-- beard -->
-          <path d="M668 168 q27 44 54 0 q-4 40 -27 46 q-23 -6 -27 -46" fill="#f2ede2"/>
-          <!-- face -->
-          <circle cx="695" cy="152" r="26" fill="#f0bd93"/>
-          <g class="eyes eyes-k">
-            <circle cx="686" cy="150" r="3.2" fill="#2c1a0c"/>
-            <circle cx="704" cy="150" r="3.2" fill="#2c1a0c"/>
+          <g class="head head-k">
+            <!-- beard -->
+            <path d="M668 168 q27 44 54 0 q-4 40 -27 46 q-23 -6 -27 -46" fill="#f2ede2"/>
+            <!-- face -->
+            <circle cx="695" cy="152" r="26" fill="#f0bd93"/>
+            <g class="eyes eyes-k">
+              <circle cx="686" cy="150" r="3.2" fill="#2c1a0c"/>
+              <circle cx="704" cy="150" r="3.2" fill="#2c1a0c"/>
+            </g>
+            <circle cx="695" cy="160" r="4.6" fill="#e59a6d"/>
+            <path d="M686 168 q9 6 18 0" stroke="#a35b2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="674" cy="160" r="5" fill="#f49b7a" opacity="0.55"/>
+            <circle cx="716" cy="160" r="5" fill="#f49b7a" opacity="0.55"/>
+            <!-- pointy hat -->
+            <path d="M664 140 Q695 62 726 138 Q695 126 664 140 Z" fill="#b8433a"/>
+            <ellipse cx="695" cy="140" rx="33" ry="7" fill="#93322b"/>
+            <circle class="hat-bell" cx="712" cy="86" r="6" fill="#ffca6a"/>
           </g>
-          <circle cx="695" cy="160" r="4.6" fill="#e59a6d"/>
-          <path d="M686 168 q9 6 18 0" stroke="#a35b2a" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <circle cx="674" cy="160" r="5" fill="#f49b7a" opacity="0.55"/>
-          <circle cx="716" cy="160" r="5" fill="#f49b7a" opacity="0.55"/>
-          <!-- pointy hat -->
-          <path d="M664 140 Q695 62 726 138 Q695 126 664 140 Z" fill="#b8433a"/>
-          <ellipse cx="695" cy="140" rx="33" ry="7" fill="#93322b"/>
-          <circle class="hat-bell" cx="712" cy="86" r="6" fill="#ffca6a"/>
           <!-- serving arm + tray -->
           <g class="serve-arm">
             <rect x="716" y="204" width="34" height="13" rx="6.5" fill="#5d7d43"/>
@@ -231,6 +241,8 @@
       </g>
       <!-- floor -->
       <rect x="0" y="288" width="960" height="12" fill="#2c1a0c" opacity="0.5"/>
+      <!-- in-scene pop-up bursts (real coin/XP deltas only, JS-driven) -->
+      <g id="scene-popups" style="pointer-events: none"></g>
     </svg>
     <div class="floaters" id="floaters"></div>
     <div class="speech-bubble" id="speech-bubble" hidden></div>
